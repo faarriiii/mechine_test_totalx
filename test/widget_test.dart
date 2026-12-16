@@ -1,7 +1,87 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 import 'package:total_x_task_1/models/user_model.dart';
+import 'package:total_x_task_1/repositories/user_repository.dart';
+import 'package:total_x_task_1/services/auth_service.dart';
+import 'package:total_x_task_1/services/storage_service.dart';
 import 'package:total_x_task_1/utils/app_constants.dart';
 import 'package:total_x_task_1/utils/app_validators.dart';
+import 'package:total_x_task_1/viewmodels/auth_viewmodel.dart';
+import 'package:total_x_task_1/viewmodels/user_viewmodel.dart';
+import 'package:total_x_task_1/views/auth/login_view.dart';
+
+class _FakeUserRepository extends UserRepository {
+  int fetchCalls = 0;
+  bool shouldFailNextFetch = false;
+  bool duplicatePhone = false;
+  List<PaginatedUsersResult> scriptedPages = <PaginatedUsersResult>[];
+
+  @override
+  Future<PaginatedUsersResult> fetchUsers({
+    DocumentSnapshot<Map<String, dynamic>>? startAfterDocument,
+    int limit = AppConstants.pageSize,
+    String searchQuery = '',
+    AgeCategory ageCategory = AgeCategory.all,
+  }) async {
+    fetchCalls++;
+    if (shouldFailNextFetch) {
+      shouldFailNextFetch = false;
+      throw RepositoryException('Simulated network failure');
+    }
+    if (fetchCalls - 1 < scriptedPages.length) {
+      return scriptedPages[fetchCalls - 1];
+    }
+    return const PaginatedUsersResult(
+      users: <UserModel>[],
+      lastDocument: null,
+      hasMore: false,
+    );
+  }
+
+  @override
+  Future<bool> isPhoneNumberDuplicate(String phoneNumber) async {
+    return duplicatePhone;
+  }
+
+  @override
+  Future<UserModel> addUser({
+    required String name,
+    required String phoneNumber,
+    required String dateOfBirth,
+    required String profileImage,
+  }) async {
+    return UserModel(
+      id: 'new_id',
+      name: name,
+      phoneNumber: phoneNumber,
+      dateOfBirth: dateOfBirth,
+      profileImage: profileImage,
+      createdAt: DateTime.now(),
+    );
+  }
+}
+
+class _FakeStorageService extends StorageService {
+  @override
+  Future<String> uploadProfileImage(File file) async {
+    return 'https://example.com/uploaded.jpg';
+  }
+}
+
+UserModel _makeUser(String id, {String dob = '1992-01-01'}) {
+  return UserModel(
+    id: id,
+    name: 'User $id',
+    phoneNumber: '98765432$id'.padRight(10, '0').substring(0, 10),
+    dateOfBirth: dob,
+    profileImage: '',
+    createdAt: DateTime(2026, 1, 1),
+  );
+}
 
 void main() {
   group('UserModel age calculation and category filtering', () {
@@ -33,16 +113,9 @@ void main() {
         DateTime(now.year - 61, now.month, now.day),
       );
 
-      final UserModel exact60 = UserModel(
-        id: '1',
-        name: 'Exact Sixty',
-        phoneNumber: '9876543210',
-        dateOfBirth: exact60Dob,
-        profileImage: '',
-        createdAt: now,
-      );
-      final UserModel younger = exact60.copyWith(id: '2', dateOfBirth: youngerDob);
-      final UserModel older = exact60.copyWith(id: '3', dateOfBirth: olderDob);
+      final UserModel exact60 = _makeUser('1', dob: exact60Dob);
+      final UserModel younger = _makeUser('2', dob: youngerDob);
+      final UserModel older = _makeUser('3', dob: olderDob);
 
       expect(exact60.age, equals(60));
       expect(exact60.matchesAgeCategory(AgeCategory.all), isTrue);
@@ -122,6 +195,118 @@ void main() {
         isNotNull,
       );
       expect(AppValidators.validateDateOfBirth(DateTime(1995, 6, 15)), isNull);
+    });
+  });
+
+  group('UserViewModel pagination and error handling', () {
+    test('paginates without duplicates and stops when hasMoreData is false',
+        () async {
+      final repo = _FakeUserRepository()
+        ..scriptedPages = <PaginatedUsersResult>[
+          PaginatedUsersResult(
+            users: List<UserModel>.generate(
+              10,
+              (i) => _makeUser('u$i'),
+            ),
+            lastDocument: null,
+            hasMore: true,
+          ),
+          PaginatedUsersResult(
+            users: <UserModel>[
+              // Duplicate u9 should be skipped; u10 and u11 appended.
+              _makeUser('u9'),
+              _makeUser('u10'),
+              _makeUser('u11'),
+            ],
+            lastDocument: null,
+            hasMore: false,
+          ),
+        ];
+
+      final vm = UserViewModel(
+        userRepository: repo,
+        storageService: _FakeStorageService(),
+      );
+
+      await vm.fetchUsers();
+      expect(vm.users.length, equals(10));
+      expect(vm.hasMoreData, isTrue);
+
+      await vm.fetchMoreUsers();
+      expect(vm.users.length, equals(12));
+      expect(vm.hasMoreData, isFalse);
+
+      // Subsequent fetchMoreUsers must be ignored when hasMoreData is false.
+      await vm.fetchMoreUsers();
+      expect(repo.fetchCalls, equals(2));
+      vm.dispose();
+    });
+
+    test('preserves existing users and exposes errorMessage when fetch fails',
+        () async {
+      final repo = _FakeUserRepository()
+        ..scriptedPages = <PaginatedUsersResult>[
+          PaginatedUsersResult(
+            users: <UserModel>[_makeUser('u1'), _makeUser('u2')],
+            lastDocument: null,
+            hasMore: true,
+          ),
+        ];
+
+      final vm = UserViewModel(
+        userRepository: repo,
+        storageService: _FakeStorageService(),
+      );
+
+      await vm.fetchUsers();
+      expect(vm.users.length, equals(2));
+
+      repo.shouldFailNextFetch = true;
+      await vm.fetchMoreUsers();
+
+      expect(vm.users.length, equals(2));
+      expect(vm.errorMessage, contains('Simulated network failure'));
+      expect(vm.isLoadingMore, isFalse);
+      vm.dispose();
+    });
+
+    test('rejects duplicate phone numbers before uploading image', () async {
+      final repo = _FakeUserRepository()..duplicatePhone = true;
+      final vm = UserViewModel(
+        userRepository: repo,
+        storageService: _FakeStorageService(),
+      );
+
+      final bool result = await vm.addUser(
+        name: 'Duplicate User',
+        phoneNumber: '9876543210',
+        dateOfBirth: '1990-01-01',
+        profileImageFile: File('nonexistent.jpg'),
+      );
+
+      expect(result, isFalse);
+      expect(vm.errorMessage, contains('already registered'));
+      expect(vm.isAddingUser, isFalse);
+      vm.dispose();
+    });
+  });
+
+  group('LoginView UI', () {
+    testWidgets('renders TotalX login branding and Google button',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider<AuthViewModel>(
+          create: (_) => AuthViewModel(authService: AuthService()),
+          child: const MaterialApp(
+            home: LoginView(),
+          ),
+        ),
+      );
+
+      expect(find.text('Login or create an Account'), findsOneWidget);
+      expect(find.text('Welcome'), findsOneWidget);
+      expect(find.text('TOTAL-X'), findsOneWidget);
+      expect(find.text('Continue With Google'), findsOneWidget);
     });
   });
 }

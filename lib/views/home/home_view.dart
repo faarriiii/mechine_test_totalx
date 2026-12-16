@@ -243,6 +243,17 @@ class _HomeViewState extends State<HomeView> {
               ],
             ),
           ),
+          Selector<UserViewModel, bool>(
+            selector: (_, vm) => vm.isLoading && vm.users.isNotEmpty,
+            builder: (context, isRefreshing, _) {
+              if (!isRefreshing) return const SizedBox.shrink();
+              return const LinearProgressIndicator(
+                minHeight: 2.5,
+                color: AppColors.primaryBlue,
+                backgroundColor: AppColors.divider,
+              );
+            },
+          ),
           Expanded(
             child: Consumer<UserViewModel>(
               builder: (context, userVm, _) {
@@ -296,20 +307,31 @@ class _HomeViewState extends State<HomeView> {
                   );
                 }
 
+                final bool showBottomItem =
+                    userVm.isLoadingMore || userVm.errorMessage != null;
+
                 return RefreshIndicator(
                   color: AppColors.primaryBlue,
                   onRefresh: () => userVm.fetchUsers(refresh: true),
                   child: ListView.builder(
                     controller: _scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                     itemCount:
-                        userVm.users.length + (userVm.isLoadingMore ? 1 : 0),
+                        userVm.users.length + (showBottomItem ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index >= userVm.users.length) {
-                        return const LoadingWidget(
-                          size: 24,
-                          message: 'Loading more users...',
+                        if (userVm.isLoadingMore) {
+                          return const LoadingWidget(
+                            size: 24,
+                            message: 'Loading more users...',
+                          );
+                        }
+                        return _PaginationErrorBanner(
+                          message: userVm.errorMessage ?? 'Load failed',
+                          onRetry: userVm.fetchMoreUsers,
                         );
                       }
                       final user = userVm.users[index];
@@ -496,6 +518,50 @@ class _AgeRadioTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _PaginationErrorBanner extends StatelessWidget {
+  const _PaginationErrorBanner({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.error.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.error.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.error_outline, size: 18, color: AppColors.error),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: AppColors.error,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: onRetry,
+            child: const Text('Retry'),
+          ),
+        ],
       ),
     );
   }
