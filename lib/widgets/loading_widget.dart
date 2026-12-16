@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 
 /// Reusable loading indicator widget with optional message.
@@ -47,4 +48,3 @@ class LoadingWidget extends StatelessWidget {
     );
   }
 }
-

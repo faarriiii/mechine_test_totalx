@@ -30,4 +30,3 @@ class AppColors {
   static const Color success = Color(0xFF2E7D32);
   static const Color cardShadow = Color(0x10000000);
 }
-

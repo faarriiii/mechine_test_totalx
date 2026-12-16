@@ -15,8 +15,8 @@ class UserViewModel extends ChangeNotifier {
   UserViewModel({
     UserRepository? userRepository,
     StorageService? storageService,
-  })  : _userRepository = userRepository ?? UserRepository(),
-        _storageService = storageService ?? StorageService();
+  }) : _userRepository = userRepository ?? UserRepository(),
+       _storageService = storageService ?? StorageService();
 
   final UserRepository _userRepository;
   final StorageService _storageService;
@@ -177,16 +177,18 @@ class UserViewModel extends ChangeNotifier {
 
     try {
       // Check duplicate phone number before uploading media to Storage.
-      final bool isDuplicate =
-          await _userRepository.isPhoneNumberDuplicate(phoneNumber);
+      final bool isDuplicate = await _userRepository.isPhoneNumberDuplicate(
+        phoneNumber,
+      );
       if (isDuplicate) {
         throw RepositoryException(
           'A user with this phone number is already registered.',
         );
       }
 
-      final String imageUrl =
-          await _storageService.uploadProfileImage(profileImageFile);
+      final String imageUrl = await _storageService.uploadProfileImage(
+        profileImageFile,
+      );
 
       final UserModel createdUser = await _userRepository.addUser(
         name: name,

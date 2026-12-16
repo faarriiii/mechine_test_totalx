@@ -8,7 +8,7 @@ import '../services/auth_service.dart';
 /// ViewModel managing authentication state and Google Sign-In flow.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel({AuthService? authService})
-      : _authService = authService ?? AuthService() {
+    : _authService = authService ?? AuthService() {
     _currentUser = _authService.currentUser;
     _isLoggedIn = _currentUser != null;
     _authSubscription = _authService.authStateChanges.listen(_onAuthChanged);
@@ -95,4 +95,3 @@ class AuthViewModel extends ChangeNotifier {
     super.dispose();
   }
 }
-

@@ -18,7 +18,7 @@ class StorageUploadException implements Exception {
 /// Service handling media uploads to Firebase Storage.
 class StorageService {
   StorageService({FirebaseService? firebaseService})
-      : _firebaseService = firebaseService ?? FirebaseService.instance;
+    : _firebaseService = firebaseService ?? FirebaseService.instance;
 
   final FirebaseService _firebaseService;
 
@@ -27,8 +27,7 @@ class StorageService {
   Future<String> uploadProfileImage(File file) async {
     if (!_firebaseService.isInitialized) {
       throw StorageUploadException(
-        _firebaseService.initializationError ??
-            'Firebase is not configured. Add google-services.json or firebase_options.dart.',
+        _firebaseService.initializationError ?? 'Firebase is not configured. Add google-services.json or firebase_options.dart.',
       );
     }
 

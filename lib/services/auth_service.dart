@@ -19,11 +19,9 @@ class AppAuthException implements Exception {
 
 /// Service handling Firebase Authentication and Google Sign-In.
 class AuthService {
-  AuthService({
-    FirebaseService? firebaseService,
-    GoogleSignIn? googleSignIn,
-  })  : _firebaseService = firebaseService ?? FirebaseService.instance,
-        _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
+  AuthService({FirebaseService? firebaseService, GoogleSignIn? googleSignIn})
+    : _firebaseService = firebaseService ?? FirebaseService.instance,
+      _googleSignIn = googleSignIn ?? GoogleSignIn.instance;
 
   final FirebaseService _firebaseService;
   final GoogleSignIn _googleSignIn;
@@ -53,8 +51,7 @@ class AuthService {
   Future<User?> signInWithGoogle() async {
     if (!_firebaseService.isInitialized) {
       throw AppAuthException(
-        _firebaseService.initializationError ??
-            'Firebase is not configured. Add google-services.json or firebase_options.dart.',
+        _firebaseService.initializationError ?? 'Firebase is not configured. Add google-services.json or firebase_options.dart.',
       );
     }
 
@@ -85,8 +82,8 @@ class AuthService {
         accessToken: accessToken,
       );
 
-      final UserCredential userCredential =
-          await _firebaseService.auth.signInWithCredential(credential);
+      final UserCredential userCredential = await _firebaseService.auth
+          .signInWithCredential(credential);
       return userCredential.user;
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled ||
@@ -143,4 +140,3 @@ class AuthService {
     }
   }
 }
-

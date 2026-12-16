@@ -199,76 +199,77 @@ void main() {
   });
 
   group('UserViewModel pagination and error handling', () {
-    test('paginates without duplicates and stops when hasMoreData is false',
-        () async {
-      final repo = _FakeUserRepository()
-        ..scriptedPages = <PaginatedUsersResult>[
-          PaginatedUsersResult(
-            users: List<UserModel>.generate(
-              10,
-              (i) => _makeUser('u$i'),
+    test(
+      'paginates without duplicates and stops when hasMoreData is false',
+      () async {
+        final repo = _FakeUserRepository()
+          ..scriptedPages = <PaginatedUsersResult>[
+            PaginatedUsersResult(
+              users: List<UserModel>.generate(10, (i) => _makeUser('u$i')),
+              lastDocument: null,
+              hasMore: true,
             ),
-            lastDocument: null,
-            hasMore: true,
-          ),
-          PaginatedUsersResult(
-            users: <UserModel>[
-              // Duplicate u9 should be skipped; u10 and u11 appended.
-              _makeUser('u9'),
-              _makeUser('u10'),
-              _makeUser('u11'),
-            ],
-            lastDocument: null,
-            hasMore: false,
-          ),
-        ];
+            PaginatedUsersResult(
+              users: <UserModel>[
+                // Duplicate u9 should be skipped; u10 and u11 appended.
+                _makeUser('u9'),
+                _makeUser('u10'),
+                _makeUser('u11'),
+              ],
+              lastDocument: null,
+              hasMore: false,
+            ),
+          ];
 
-      final vm = UserViewModel(
-        userRepository: repo,
-        storageService: _FakeStorageService(),
-      );
+        final vm = UserViewModel(
+          userRepository: repo,
+          storageService: _FakeStorageService(),
+        );
 
-      await vm.fetchUsers();
-      expect(vm.users.length, equals(10));
-      expect(vm.hasMoreData, isTrue);
+        await vm.fetchUsers();
+        expect(vm.users.length, equals(10));
+        expect(vm.hasMoreData, isTrue);
 
-      await vm.fetchMoreUsers();
-      expect(vm.users.length, equals(12));
-      expect(vm.hasMoreData, isFalse);
+        await vm.fetchMoreUsers();
+        expect(vm.users.length, equals(12));
+        expect(vm.hasMoreData, isFalse);
 
-      // Subsequent fetchMoreUsers must be ignored when hasMoreData is false.
-      await vm.fetchMoreUsers();
-      expect(repo.fetchCalls, equals(2));
-      vm.dispose();
-    });
+        // Subsequent fetchMoreUsers must be ignored when hasMoreData is false.
+        await vm.fetchMoreUsers();
+        expect(repo.fetchCalls, equals(2));
+        vm.dispose();
+      },
+    );
 
-    test('preserves existing users and exposes errorMessage when fetch fails',
-        () async {
-      final repo = _FakeUserRepository()
-        ..scriptedPages = <PaginatedUsersResult>[
-          PaginatedUsersResult(
-            users: <UserModel>[_makeUser('u1'), _makeUser('u2')],
-            lastDocument: null,
-            hasMore: true,
-          ),
-        ];
+    test(
+      'preserves existing users and exposes errorMessage when fetch fails',
+      () async {
+        final repo = _FakeUserRepository()
+          ..scriptedPages = <PaginatedUsersResult>[
+            PaginatedUsersResult(
+              users: <UserModel>[_makeUser('u1'), _makeUser('u2')],
+              lastDocument: null,
+              hasMore: true,
+            ),
+          ];
 
-      final vm = UserViewModel(
-        userRepository: repo,
-        storageService: _FakeStorageService(),
-      );
+        final vm = UserViewModel(
+          userRepository: repo,
+          storageService: _FakeStorageService(),
+        );
 
-      await vm.fetchUsers();
-      expect(vm.users.length, equals(2));
+        await vm.fetchUsers();
+        expect(vm.users.length, equals(2));
 
-      repo.shouldFailNextFetch = true;
-      await vm.fetchMoreUsers();
+        repo.shouldFailNextFetch = true;
+        await vm.fetchMoreUsers();
 
-      expect(vm.users.length, equals(2));
-      expect(vm.errorMessage, contains('Simulated network failure'));
-      expect(vm.isLoadingMore, isFalse);
-      vm.dispose();
-    });
+        expect(vm.users.length, equals(2));
+        expect(vm.errorMessage, contains('Simulated network failure'));
+        expect(vm.isLoadingMore, isFalse);
+        vm.dispose();
+      },
+    );
 
     test('rejects duplicate phone numbers before uploading image', () async {
       final repo = _FakeUserRepository()..duplicatePhone = true;
@@ -292,14 +293,13 @@ void main() {
   });
 
   group('LoginView UI', () {
-    testWidgets('renders TotalX login branding and Google button',
-        (WidgetTester tester) async {
+    testWidgets('renders TotalX login branding and Google button', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         ChangeNotifierProvider<AuthViewModel>(
           create: (_) => AuthViewModel(authService: AuthService()),
-          child: const MaterialApp(
-            home: LoginView(),
-          ),
+          child: const MaterialApp(home: LoginView()),
         ),
       );
 

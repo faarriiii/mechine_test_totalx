@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../utils/app_colors.dart';
 
 /// Labeled rounded text field matching the Add A New User Figma screen.
@@ -96,10 +97,7 @@ class CustomTextField extends StatelessWidget {
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(
-                color: AppColors.error,
-                width: 1.4,
-              ),
+              borderSide: const BorderSide(color: AppColors.error, width: 1.4),
             ),
           ),
         ),
@@ -107,4 +105,3 @@ class CustomTextField extends StatelessWidget {
     );
   }
 }
-

@@ -202,8 +202,8 @@ class _HomeViewState extends State<HomeView> {
                     }
                     final String shortLabel =
                         selectedCategory == AgeCategory.younger
-                            ? 'Younger (<60)'
-                            : 'Older (>60)';
+                        ? 'Younger (<60)'
+                        : 'Older (>60)';
                     return Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -279,21 +279,21 @@ class _HomeViewState extends State<HomeView> {
                     title: isSearching
                         ? 'No matching users'
                         : isFiltered
-                            ? 'No users in this age category'
-                            : 'No users found',
+                        ? 'No users in this age category'
+                        : 'No users found',
                     subtitle: isSearching
                         ? 'No users matched "${userVm.searchQuery.trim()}". Try another name or phone number.'
                         : isFiltered
-                            ? 'No users match "${userVm.selectedAgeCategory.displayLabel}".'
-                            : 'Tap the + button below to add your first user.',
+                        ? 'No users match "${userVm.selectedAgeCategory.displayLabel}".'
+                        : 'Tap the + button below to add your first user.',
                     icon: isSearching
                         ? Icons.search_off_rounded
                         : Icons.people_outline_rounded,
                     actionLabel: isSearching
                         ? 'Clear search'
                         : isFiltered
-                            ? 'Show all ages'
-                            : 'Refresh',
+                        ? 'Show all ages'
+                        : 'Refresh',
                     onAction: () {
                       if (isSearching) {
                         _searchController.clear();
@@ -319,8 +319,7 @@ class _HomeViewState extends State<HomeView> {
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-                    itemCount:
-                        userVm.users.length + (showBottomItem ? 1 : 0),
+                    itemCount: userVm.users.length + (showBottomItem ? 1 : 0),
                     itemBuilder: (context, index) {
                       if (index >= userVm.users.length) {
                         if (userVm.isLoadingMore) {
@@ -345,8 +344,16 @@ class _HomeViewState extends State<HomeView> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).pushNamed(AppRoutes.addUser);
+        onPressed: () async {
+          final dynamic added = await Navigator.of(context)
+              .pushNamed(AppRoutes.addUser);
+          if (added == true && _scrollController.hasClients) {
+            _scrollController.animateTo(
+              0,
+              duration: const Duration(milliseconds: 280),
+              curve: Curves.easeOutCubic,
+            );
+          }
         },
         backgroundColor: AppColors.darkHeader,
         foregroundColor: Colors.white,
@@ -373,8 +380,9 @@ class _SearchBarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String currentQuery =
-        context.select<UserViewModel, String>((vm) => vm.searchQuery);
+    final String currentQuery = context.select<UserViewModel, String>(
+      (vm) => vm.searchQuery,
+    );
     final bool hasActiveFilter = context.select<UserViewModel, bool>(
       (vm) => vm.selectedAgeCategory != AgeCategory.all,
     );
@@ -386,10 +394,7 @@ class _SearchBarRow extends StatelessWidget {
             controller: searchController,
             onChanged: onChanged,
             textInputAction: TextInputAction.search,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.primaryText,
-            ),
+            style: const TextStyle(fontSize: 14, color: AppColors.primaryText),
             decoration: InputDecoration(
               hintText: 'Search by name or phone',
               hintStyle: const TextStyle(
@@ -524,10 +529,7 @@ class _AgeRadioTile extends StatelessWidget {
 }
 
 class _PaginationErrorBanner extends StatelessWidget {
-  const _PaginationErrorBanner({
-    required this.message,
-    required this.onRetry,
-  });
+  const _PaginationErrorBanner({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -551,19 +553,12 @@ class _PaginationErrorBanner extends StatelessWidget {
               message,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.error,
-              ),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.error),
             ),
           ),
-          TextButton(
-            onPressed: onRetry,
-            child: const Text('Retry'),
-          ),
+          TextButton(onPressed: onRetry, child: const Text('Retry')),
         ],
       ),
     );
   }
 }
-

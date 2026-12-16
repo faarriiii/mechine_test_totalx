@@ -2,11 +2,7 @@
 ///
 /// Users aged exactly 60 are excluded from both [younger] (< 60) and
 /// [older] (> 60), and are visible when [all] is selected.
-enum AgeCategory {
-  all,
-  younger,
-  older,
-}
+enum AgeCategory { all, younger, older }
 
 extension AgeCategoryLabel on AgeCategory {
   String get displayLabel {
@@ -39,4 +35,3 @@ class AppConstants {
   // Debounce for search queries to avoid redundant Firestore requests
   static const Duration searchDebounce = Duration(milliseconds: 350);
 }
-

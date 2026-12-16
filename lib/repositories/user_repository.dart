@@ -33,7 +33,7 @@ class PaginatedUsersResult {
 /// Repository handling Firestore CRUD, searching, age filtering, and pagination.
 class UserRepository {
   UserRepository({FirebaseService? firebaseService})
-      : _firebaseService = firebaseService ?? FirebaseService.instance;
+    : _firebaseService = firebaseService ?? FirebaseService.instance;
 
   final FirebaseService _firebaseService;
 
@@ -203,9 +203,9 @@ class UserRepository {
     final String normalizedKeyword = queryText.contains(' ')
         ? queryText
         : AppValidators.normalizePhone(queryText).isNotEmpty &&
-                RegExp(r'^[\d\s\-\(\)\+]+$').hasMatch(queryText)
-            ? AppValidators.normalizePhone(queryText)
-            : queryText;
+              RegExp(r'^[\d\s\-\(\)\+]+$').hasMatch(queryText)
+        ? AppValidators.normalizePhone(queryText)
+        : queryText;
 
     // Fetch paginated Firestore chunks until we gather [limit] matching users
     // or exhaust matching records (handles combined search + age filter).
@@ -215,7 +215,8 @@ class UserRepository {
       if (queryText.contains(' ')) {
         query = _usersRef
             .orderBy('nameLowercase')
-            .startAt(<Object>[queryText]).endAt(<Object>['$queryText\uf8ff']);
+            .startAt(<Object>[queryText])
+            .endAt(<Object>['$queryText\uf8ff']);
       } else {
         query = _usersRef.where(
           'searchKeywords',
@@ -238,8 +239,10 @@ class UserRepository {
       hasMore = snapshot.docs.length == limit;
 
       for (final doc in snapshot.docs) {
-        final UserModel user =
-            UserModel.fromJson(doc.data(), documentId: doc.id);
+        final UserModel user = UserModel.fromJson(
+          doc.data(),
+          documentId: doc.id,
+        );
         if (user.matchesAgeCategory(ageCategory) &&
             user.matchesSearch(queryText)) {
           collected.add(user);
@@ -261,8 +264,7 @@ class UserRepository {
   void _ensureFirebaseReady() {
     if (!_firebaseService.isInitialized) {
       throw RepositoryException(
-        _firebaseService.initializationError ??
-            'Firebase is not configured. Add google-services.json or firebase_options.dart.',
+        _firebaseService.initializationError ?? 'Firebase is not configured. Add google-services.json or firebase_options.dart.',
       );
     }
   }

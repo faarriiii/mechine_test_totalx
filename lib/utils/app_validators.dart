@@ -50,4 +50,3 @@ class AppValidators {
     return null;
   }
 }
-

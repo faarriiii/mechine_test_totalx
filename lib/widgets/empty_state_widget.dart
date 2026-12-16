@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../utils/app_colors.dart';
 
 /// Reusable empty/error state widget for list and search results.
@@ -33,11 +34,7 @@ class EmptyStateWidget extends StatelessWidget {
                 color: AppColors.divider,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                icon,
-                size: 34,
-                color: AppColors.mutedText,
-              ),
+              child: Icon(icon, size: 34, color: AppColors.mutedText),
             ),
             const SizedBox(height: 16),
             Text(
@@ -76,4 +73,3 @@ class EmptyStateWidget extends StatelessWidget {
     );
   }
 }
-

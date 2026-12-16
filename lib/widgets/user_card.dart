@@ -6,11 +6,7 @@ import '../utils/app_colors.dart';
 
 /// Reusable card displaying a user's profile avatar, name, age, and phone number.
 class UserCard extends StatelessWidget {
-  const UserCard({
-    super.key,
-    required this.user,
-    this.onTap,
-  });
+  const UserCard({super.key, required this.user, this.onTap});
 
   final UserModel user;
   final VoidCallback? onTap;
@@ -40,10 +36,7 @@ class UserCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
               children: [
-                _UserAvatar(
-                  imageUrl: user.profileImage,
-                  name: user.name,
-                ),
+                _UserAvatar(imageUrl: user.profileImage, name: user.name),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -103,10 +96,7 @@ class UserCard extends StatelessWidget {
 }
 
 class _UserAvatar extends StatelessWidget {
-  const _UserAvatar({
-    required this.imageUrl,
-    required this.name,
-  });
+  const _UserAvatar({required this.imageUrl, required this.name});
 
   final String imageUrl;
   final String name;
@@ -151,8 +141,9 @@ class _FallbackAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String initial =
-        name.trim().isNotEmpty ? name.trim()[0].toUpperCase() : '?';
+    final String initial = name.trim().isNotEmpty
+        ? name.trim()[0].toUpperCase()
+        : '?';
 
     return Container(
       width: 54,
@@ -162,10 +153,7 @@ class _FallbackAvatar extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            AppColors.avatarGradientStart,
-            AppColors.avatarGradientEnd,
-          ],
+          colors: [AppColors.avatarGradientStart, AppColors.avatarGradientEnd],
         ),
       ),
       child: Center(
@@ -181,4 +169,3 @@ class _FallbackAvatar extends StatelessWidget {
     );
   }
 }
-

@@ -47,10 +47,10 @@ class UserModel {
     final String q = query.trim().toLowerCase();
     if (q.isEmpty) return true;
 
-    final String normalizedPhone =
-        AppValidators.normalizePhone(phoneNumber).toLowerCase();
-    final String normalizedQueryPhone =
-        AppValidators.normalizePhone(query).toLowerCase();
+    final String normalizedPhone = AppValidators.normalizePhone(phoneNumber)
+        .toLowerCase();
+    final String normalizedQueryPhone = AppValidators.normalizePhone(query)
+        .toLowerCase();
 
     return nameLowercase.contains(q) ||
         phoneNumber.toLowerCase().contains(q) ||
@@ -98,8 +98,8 @@ class UserModel {
       }
     }
 
-    final String cleanPhone =
-        AppValidators.normalizePhone(phoneNumber).toLowerCase();
+    final String cleanPhone = AppValidators.normalizePhone(phoneNumber)
+        .toLowerCase();
     if (cleanPhone.isNotEmpty) {
       // Prefixes of phone number
       for (int i = 1; i <= cleanPhone.length; i++) {
@@ -116,10 +116,7 @@ class UserModel {
     return tokens.toList(growable: false);
   }
 
-  factory UserModel.fromJson(
-    Map<String, dynamic> json, {
-    String? documentId,
-  }) {
+  factory UserModel.fromJson(Map<String, dynamic> json, {String? documentId}) {
     return UserModel(
       id: (json['id'] as String?)?.isNotEmpty == true
           ? json['id'] as String

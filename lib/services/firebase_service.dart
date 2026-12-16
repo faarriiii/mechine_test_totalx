@@ -35,7 +35,8 @@ class FirebaseService {
       _initializationError = null;
     } on FirebaseException catch (e) {
       _initialized = false;
-      _initializationError = e.message ??
+      _initializationError =
+          e.message ??
           'Firebase is not configured for this platform. '
               'Run `flutterfire configure` or add google-services.json.';
     } catch (e) {
@@ -64,8 +65,7 @@ class FirebaseService {
   void _ensureInitialized() {
     if (!_initialized && Firebase.apps.isEmpty) {
       throw StateError(
-        _initializationError ??
-            'Firebase is not initialized. Call FirebaseService.instance.initialize() first.',
+        _initializationError ?? 'Firebase is not initialized. Call FirebaseService.instance.initialize() first.',
       );
     }
   }

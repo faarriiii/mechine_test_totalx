@@ -145,10 +145,7 @@ class _AddUserViewState extends State<AddUserView> {
         elevation: 0,
         title: const Text(
           'Add A New User',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         ),
       ),
       body: SafeArea(
@@ -192,8 +189,9 @@ class _AddUserViewState extends State<AddUserView> {
                             child: Column(
                               children: [
                                 GestureDetector(
-                                  onTap:
-                                      isSaving ? null : _pickImageFromGallery,
+                                  onTap: isSaving
+                                      ? null
+                                      : _pickImageFromGallery,
                                   child: _ProfileAvatarPicker(
                                     imageFile: _selectedImageFile,
                                   ),
@@ -274,8 +272,9 @@ class _AddUserViewState extends State<AddUserView> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.primaryBlue
-                                      .withValues(alpha: 0.1),
+                                  color: AppColors.primaryBlue.withValues(
+                                    alpha: 0.1,
+                                  ),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
@@ -397,10 +396,7 @@ class _ProfileAvatarPicker extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (imageFile != null)
-              Image.file(
-                imageFile!,
-                fit: BoxFit.cover,
-              )
+              Image.file(imageFile!, fit: BoxFit.cover)
             else
               const Center(
                 child: Icon(

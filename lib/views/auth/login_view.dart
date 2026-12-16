@@ -25,20 +25,20 @@ class _LoginViewState extends State<LoginView> {
     super.initState();
     _termsRecognizer = TapGestureRecognizer()
       ..onTap = () => _showInfoDialog(
-            title: 'Terms and Conditions',
-            content:
-                'By using TOTAL-X User Management, you agree to handle user '
-                'profile records responsibly and in compliance with applicable '
-                'data guidelines.',
-          );
+        title: 'Terms and Conditions',
+        content:
+            'By using TOTAL-X User Management, you agree to handle user '
+            'profile records responsibly and in compliance with applicable '
+            'data guidelines.',
+      );
     _privacyRecognizer = TapGestureRecognizer()
       ..onTap = () => _showInfoDialog(
-            title: 'Privacy Policy',
-            content:
-                'TOTAL-X uses Firebase Authentication and Cloud Firestore to '
-                'securely authenticate your session and store user directory '
-                'entries.',
-          );
+        title: 'Privacy Policy',
+        content:
+            'TOTAL-X uses Firebase Authentication and Cloud Firestore to '
+            'securely authenticate your session and store user directory '
+            'entries.',
+      );
   }
 
   @override
@@ -106,171 +106,174 @@ class _LoginViewState extends State<LoginView> {
           builder: (context, constraints) {
             return SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight - 40,
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Login or create an Account',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.primaryText,
-                        ),
-                      ),
-                      const Spacer(flex: 2),
-                      const Column(
-                        children: [
-                          Text(
-                            'Welcome',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w500,
-                              color: AppColors.brandTeal,
-                              letterSpacing: 0.3,
-                            ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: 440,
+                    minHeight: constraints.maxHeight - 40,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Login or create an Account',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.primaryText,
                           ),
-                          SizedBox(height: 4),
-                          Text(
-                            'TOTAL-X',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 25,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.brandTeal,
-                              letterSpacing: 1.1,
+                        ),
+                        const Spacer(flex: 2),
+                        const Column(
+                          children: [
+                            Text(
+                              'Welcome',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.brandTeal,
+                                letterSpacing: 0.3,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'TOTAL-X',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 25,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.brandTeal,
+                                letterSpacing: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 24),
+                        const Center(child: _TotalXLoginIllustration()),
+                        const Spacer(flex: 2),
+                        if (!firebaseConfigured) ...[
+                          Container(
+                            margin: const EdgeInsets.only(bottom: 14),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF8E1),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: const Color(0xFFFFCA28),
+                              ),
+                            ),
+                            child: const Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 18,
+                                  color: Color(0xFF9A6700),
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Firebase config not detected yet. Add google-services.json or run flutterfire configure to enable live Google Sign-In.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF735100),
+                                      height: 1.35,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
-                      ),
-                      const SizedBox(height: 24),
-                      const Center(child: _TotalXLoginIllustration()),
-                      const Spacer(flex: 2),
-                      if (!firebaseConfigured) ...[
-                        Container(
-                          margin: const EdgeInsets.only(bottom: 14),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF8E1),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(
-                              color: const Color(0xFFFFCA28),
-                            ),
-                          ),
-                          child: const Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.info_outline_rounded,
-                                size: 18,
-                                color: Color(0xFF9A6700),
+                        Consumer<AuthViewModel>(
+                          builder: (context, authVm, _) {
+                            return SizedBox(
+                              height: 52,
+                              child: OutlinedButton(
+                                onPressed: authVm.isLoading
+                                    ? null
+                                    : () => _handleGoogleSignIn(authVm),
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: AppColors.surface,
+                                  foregroundColor: AppColors.primaryText,
+                                  side: const BorderSide(
+                                    color: AppColors.border,
+                                    width: 1.2,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  elevation: 0,
+                                ),
+                                child: authVm.isLoading
+                                    ? const SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.4,
+                                          color: AppColors.primaryBlue,
+                                        ),
+                                      )
+                                    : const Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          _GoogleLogo(size: 20),
+                                          SizedBox(width: 12),
+                                          Text(
+                                            'Continue With Google',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.primaryText,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                               ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Firebase config not detected yet. Add google-services.json or run flutterfire configure to enable live Google Sign-In.',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFF735100),
-                                    height: 1.35,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text.rich(
+                            TextSpan(
+                              text: "By Continuing, I agree to TotalX's ",
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: AppColors.secondaryText,
+                                height: 1.45,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: 'Terms and condition',
+                                  recognizer: _termsRecognizer,
+                                  style: const TextStyle(
+                                    color: AppColors.linkBlue,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const TextSpan(text: ' & '),
+                                TextSpan(
+                                  text: 'privacy policy',
+                                  recognizer: _privacyRecognizer,
+                                  style: const TextStyle(
+                                    color: AppColors.linkBlue,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            textAlign: TextAlign.center,
                           ),
                         ),
+                        const SizedBox(height: 12),
                       ],
-                      Consumer<AuthViewModel>(
-                        builder: (context, authVm, _) {
-                          return SizedBox(
-                            height: 52,
-                            child: OutlinedButton(
-                              onPressed: authVm.isLoading
-                                  ? null
-                                  : () => _handleGoogleSignIn(authVm),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surface,
-                                foregroundColor: AppColors.primaryText,
-                                side: const BorderSide(
-                                  color: AppColors.border,
-                                  width: 1.2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                elevation: 0,
-                              ),
-                              child: authVm.isLoading
-                                  ? const SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2.4,
-                                        color: AppColors.primaryBlue,
-                                      ),
-                                    )
-                                  : const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        _GoogleLogo(size: 20),
-                                        SizedBox(width: 12),
-                                        Text(
-                                          'Continue With Google',
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w500,
-                                            color: AppColors.primaryText,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Text.rich(
-                          TextSpan(
-                            text: "By Continuing, I agree to TotalX's ",
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.secondaryText,
-                              height: 1.45,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: 'Terms and condition',
-                                recognizer: _termsRecognizer,
-                                style: const TextStyle(
-                                  color: AppColors.linkBlue,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const TextSpan(text: ' & '),
-                              TextSpan(
-                                text: 'privacy policy',
-                                recognizer: _privacyRecognizer,
-                                style: const TextStyle(
-                                  color: AppColors.linkBlue,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -295,9 +298,7 @@ class _TotalXLoginIllustration extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           // Soft blue organic backdrop
-          Positioned.fill(
-            child: CustomPaint(painter: _BlobPainter()),
-          ),
+          Positioned.fill(child: CustomPaint(painter: _BlobPainter())),
           // Decorative receipt stripes on left
           Positioned(
             left: 34,
@@ -333,16 +334,8 @@ class _TotalXLoginIllustration extends StatelessWidget {
             ),
           ),
           // Checkmark badges top-left
-          const Positioned(
-            left: 42,
-            top: 28,
-            child: _CheckBadge(),
-          ),
-          const Positioned(
-            left: 42,
-            top: 62,
-            child: _CheckBadge(),
-          ),
+          const Positioned(left: 42, top: 28, child: _CheckBadge()),
+          const Positioned(left: 42, top: 62, child: _CheckBadge()),
           // Terminal housing + smartphone
           Positioned(
             top: 32,
@@ -352,10 +345,7 @@ class _TotalXLoginIllustration extends StatelessWidget {
               decoration: BoxDecoration(
                 color: const Color(0xFF0A2E5C),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(
-                  color: const Color(0xFF1575A8),
-                  width: 4,
-                ),
+                border: Border.all(color: const Color(0xFF1575A8), width: 4),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x260A2E5C),
@@ -374,10 +364,7 @@ class _TotalXLoginIllustration extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [
-                            Color(0xFF16E0D8),
-                            Color(0xFF00B4C6),
-                          ],
+                          colors: [Color(0xFF16E0D8), Color(0xFF00B4C6)],
                         ),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -475,11 +462,7 @@ class _CheckBadge extends StatelessWidget {
         color: Color(0xFF1575A8),
         shape: BoxShape.circle,
       ),
-      child: const Icon(
-        Icons.check_rounded,
-        size: 15,
-        color: Colors.white,
-      ),
+      child: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
     );
   }
 }
@@ -497,10 +480,7 @@ class _CoinBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFD54F),
         shape: BoxShape.circle,
-        border: Border.all(
-          color: const Color(0xFFF57C00),
-          width: 1.8,
-        ),
+        border: Border.all(color: const Color(0xFFF57C00), width: 1.8),
       ),
       child: Center(
         child: Text(
@@ -622,4 +602,3 @@ class _GoogleLogoPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

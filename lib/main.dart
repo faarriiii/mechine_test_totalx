@@ -23,12 +23,8 @@ class TotalXApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider<AuthViewModel>(
-          create: (_) => AuthViewModel(),
-        ),
-        ChangeNotifierProvider<UserViewModel>(
-          create: (_) => UserViewModel(),
-        ),
+        ChangeNotifierProvider<AuthViewModel>(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider<UserViewModel>(create: (_) => UserViewModel()),
       ],
       child: MaterialApp(
         title: 'TOTAL-X User Management',
