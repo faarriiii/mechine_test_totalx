@@ -20,18 +20,30 @@ class HomeView extends StatefulWidget {
 
 class _HomeViewState extends State<HomeView> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<UserViewModel>().fetchUsers(refresh: true);
     });
   }
 
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final ScrollPosition position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 200) {
+      context.read<UserViewModel>().fetchMoreUsers();
+    }
+  }
+
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -288,10 +300,18 @@ class _HomeViewState extends State<HomeView> {
                   color: AppColors.primaryBlue,
                   onRefresh: () => userVm.fetchUsers(refresh: true),
                   child: ListView.builder(
+                    controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
-                    itemCount: userVm.users.length,
+                    itemCount:
+                        userVm.users.length + (userVm.isLoadingMore ? 1 : 0),
                     itemBuilder: (context, index) {
+                      if (index >= userVm.users.length) {
+                        return const LoadingWidget(
+                          size: 24,
+                          message: 'Loading more users...',
+                        );
+                      }
                       final user = userVm.users[index];
                       return UserCard(user: user);
                     },
