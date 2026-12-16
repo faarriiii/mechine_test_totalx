@@ -19,6 +19,8 @@ class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<HomeView> {
+  final TextEditingController _searchController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -26,6 +28,12 @@ class _HomeViewState extends State<HomeView> {
       if (!mounted) return;
       context.read<UserViewModel>().fetchUsers(refresh: true);
     });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   Future<void> _confirmLogout() async {
@@ -98,8 +106,21 @@ class _HomeViewState extends State<HomeView> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+            child: _SearchBarRow(
+              searchController: _searchController,
+              onChanged: (value) {
+                context.read<UserViewModel>().updateSearchQuery(value);
+              },
+              onClear: () {
+                _searchController.clear();
+                context.read<UserViewModel>().clearSearch();
+              },
+            ),
+          ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 10),
+            padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: Text(
               'Users Lists',
               style: TextStyle(
@@ -127,11 +148,24 @@ class _HomeViewState extends State<HomeView> {
                 }
 
                 if (userVm.users.isEmpty) {
+                  final bool isSearching = userVm.searchQuery.trim().isNotEmpty;
                   return EmptyStateWidget(
-                    title: 'No users found',
-                    subtitle: 'Tap the + button below to add your first user.',
-                    actionLabel: 'Refresh',
-                    onAction: () => userVm.fetchUsers(refresh: true),
+                    title: isSearching ? 'No matching users' : 'No users found',
+                    subtitle: isSearching
+                        ? 'No users matched "${userVm.searchQuery.trim()}". Try another name or phone number.'
+                        : 'Tap the + button below to add your first user.',
+                    icon: isSearching
+                        ? Icons.search_off_rounded
+                        : Icons.people_outline_rounded,
+                    actionLabel: isSearching ? 'Clear search' : 'Refresh',
+                    onAction: () {
+                      if (isSearching) {
+                        _searchController.clear();
+                        userVm.clearSearch();
+                      } else {
+                        userVm.fetchUsers(refresh: true);
+                      }
+                    },
                   );
                 }
 
@@ -163,6 +197,83 @@ class _HomeViewState extends State<HomeView> {
         elevation: 4,
         child: const Icon(Icons.add, size: 28),
       ),
+    );
+  }
+}
+
+class _SearchBarRow extends StatelessWidget {
+  const _SearchBarRow({
+    required this.searchController,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final TextEditingController searchController;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final String currentQuery =
+        context.select<UserViewModel, String>((vm) => vm.searchQuery);
+
+    return Row(
+      children: [
+        Expanded(
+          child: TextField(
+            controller: searchController,
+            onChanged: onChanged,
+            textInputAction: TextInputAction.search,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.primaryText,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Search by name or phone',
+              hintStyle: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.hintText,
+              ),
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: AppColors.secondaryText,
+                size: 21,
+              ),
+              suffixIcon: currentQuery.isNotEmpty
+                  ? IconButton(
+                      onPressed: onClear,
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: AppColors.mutedText,
+                      ),
+                    )
+                  : null,
+              filled: true,
+              fillColor: AppColors.surface,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 11,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: const BorderSide(color: AppColors.border),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(28),
+                borderSide: const BorderSide(
+                  color: AppColors.primaryText,
+                  width: 1.2,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
