@@ -36,6 +36,55 @@ class _HomeViewState extends State<HomeView> {
     super.dispose();
   }
 
+  void _showAgeFilterSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return Consumer<UserViewModel>(
+          builder: (context, userVm, _) {
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Sort',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    ...AgeCategory.values.map((category) {
+                      final bool selected =
+                          userVm.selectedAgeCategory == category;
+                      return _AgeRadioTile(
+                        label: category.displayLabel,
+                        selected: selected,
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          userVm.updateAgeCategory(category);
+                        },
+                      );
+                    }),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _confirmLogout() async {
     final bool? shouldLogout = await showDialog<bool>(
       context: context,
@@ -117,17 +166,69 @@ class _HomeViewState extends State<HomeView> {
                 _searchController.clear();
                 context.read<UserViewModel>().clearSearch();
               },
+              onFilterTap: _showAgeFilterSheet,
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
-            child: Text(
-              'Users Lists',
-              style: TextStyle(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryText,
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+            child: Row(
+              children: [
+                const Text(
+                  'Users Lists',
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primaryText,
+                  ),
+                ),
+                const Spacer(),
+                Selector<UserViewModel, AgeCategory>(
+                  selector: (_, vm) => vm.selectedAgeCategory,
+                  builder: (context, selectedCategory, _) {
+                    if (selectedCategory == AgeCategory.all) {
+                      return const SizedBox.shrink();
+                    }
+                    final String shortLabel =
+                        selectedCategory == AgeCategory.younger
+                            ? 'Younger (<60)'
+                            : 'Older (>60)';
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryBlue.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            shortLabel,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primaryBlue,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          GestureDetector(
+                            onTap: () => context
+                                .read<UserViewModel>()
+                                .updateAgeCategory(AgeCategory.all),
+                            child: const Icon(
+                              Icons.close_rounded,
+                              size: 14,
+                              color: AppColors.primaryBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -149,19 +250,33 @@ class _HomeViewState extends State<HomeView> {
 
                 if (userVm.users.isEmpty) {
                   final bool isSearching = userVm.searchQuery.trim().isNotEmpty;
+                  final bool isFiltered =
+                      userVm.selectedAgeCategory != AgeCategory.all;
                   return EmptyStateWidget(
-                    title: isSearching ? 'No matching users' : 'No users found',
+                    title: isSearching
+                        ? 'No matching users'
+                        : isFiltered
+                            ? 'No users in this age category'
+                            : 'No users found',
                     subtitle: isSearching
                         ? 'No users matched "${userVm.searchQuery.trim()}". Try another name or phone number.'
-                        : 'Tap the + button below to add your first user.',
+                        : isFiltered
+                            ? 'No users match "${userVm.selectedAgeCategory.displayLabel}".'
+                            : 'Tap the + button below to add your first user.',
                     icon: isSearching
                         ? Icons.search_off_rounded
                         : Icons.people_outline_rounded,
-                    actionLabel: isSearching ? 'Clear search' : 'Refresh',
+                    actionLabel: isSearching
+                        ? 'Clear search'
+                        : isFiltered
+                            ? 'Show all ages'
+                            : 'Refresh',
                     onAction: () {
                       if (isSearching) {
                         _searchController.clear();
                         userVm.clearSearch();
+                      } else if (isFiltered) {
+                        userVm.updateAgeCategory(AgeCategory.all);
                       } else {
                         userVm.fetchUsers(refresh: true);
                       }
@@ -206,16 +321,21 @@ class _SearchBarRow extends StatelessWidget {
     required this.searchController,
     required this.onChanged,
     required this.onClear,
+    required this.onFilterTap,
   });
 
   final TextEditingController searchController;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+  final VoidCallback onFilterTap;
 
   @override
   Widget build(BuildContext context) {
     final String currentQuery =
         context.select<UserViewModel, String>((vm) => vm.searchQuery);
+    final bool hasActiveFilter = context.select<UserViewModel, bool>(
+      (vm) => vm.selectedAgeCategory != AgeCategory.all,
+    );
 
     return Row(
       children: [
@@ -273,7 +393,90 @@ class _SearchBarRow extends StatelessWidget {
             ),
           ),
         ),
+        const SizedBox(width: 10),
+        Material(
+          color: AppColors.darkHeader,
+          borderRadius: BorderRadius.circular(10),
+          child: InkWell(
+            onTap: onFilterTap,
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const Icon(
+                    Icons.filter_list_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
+                  if (hasActiveFilter)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(
+                          color: AppColors.primaryBlue,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
+    );
+  }
+}
+
+class _AgeRadioTile extends StatelessWidget {
+  const _AgeRadioTile({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+        child: Row(
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: selected ? AppColors.primaryBlue : AppColors.border,
+                  width: selected ? 6 : 1.8,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: AppColors.primaryText,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
