@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Centralized Firebase initialization and instance provider.
 class FirebaseService {
@@ -17,9 +17,8 @@ class FirebaseService {
 
   /// Initializes Firebase with platform configuration.
   ///
-  /// When Firebase configuration files (e.g. `google-services.json`,
-  /// `GoogleService-Info.plist`, or `firebase_options.dart`) are missing,
-  /// captures a clear error message instead of crashing at startup.
+  /// Prevents duplicate initialization and captures clear errors if Firebase
+  /// configuration files are missing.
   Future<void> initialize({FirebaseOptions? options}) async {
     if (_initialized) return;
 
@@ -27,6 +26,12 @@ class FirebaseService {
       if (Firebase.apps.isEmpty) {
         if (options != null) {
           await Firebase.initializeApp(options: options);
+        } else if (kIsWeb) {
+          _initialized = false;
+          _initializationError =
+              'Firebase Web options are missing. Run `flutterfire configure` '
+              'and pass DefaultFirebaseOptions.currentPlatform in main.dart.';
+          return;
         } else {
           await Firebase.initializeApp();
         }
@@ -39,6 +44,11 @@ class FirebaseService {
           e.message ??
           'Firebase is not configured for this platform. '
               'Run `flutterfire configure` or add google-services.json.';
+    } on AssertionError {
+      _initialized = false;
+      _initializationError =
+          'Firebase options are missing. Run `flutterfire configure` '
+          'and pass DefaultFirebaseOptions.currentPlatform in main.dart.';
     } catch (e) {
       _initialized = false;
       _initializationError =
@@ -55,11 +65,6 @@ class FirebaseService {
   FirebaseFirestore get firestore {
     _ensureInitialized();
     return FirebaseFirestore.instance;
-  }
-
-  FirebaseStorage get storage {
-    _ensureInitialized();
-    return FirebaseStorage.instance;
   }
 
   void _ensureInitialized() {

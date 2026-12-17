@@ -1,7 +1,8 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:io' show SocketException;
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import 'firebase_service.dart';
@@ -56,6 +57,14 @@ class AuthService {
     }
 
     try {
+      if (kIsWeb) {
+        final GoogleAuthProvider provider = GoogleAuthProvider()
+          ..addScope('email');
+        final UserCredential userCredential = await _firebaseService.auth
+            .signInWithPopup(provider);
+        return userCredential.user;
+      }
+
       await _ensureGoogleSignInInitialized();
 
       final GoogleSignInAccount account = await _googleSignIn.authenticate();
@@ -97,6 +106,13 @@ class AuthService {
         e.description ?? 'Google sign-in failed (${e.code.name}).',
       );
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled-popup-request') {
+        throw AppAuthException(
+          'Google sign-in was cancelled.',
+          isCanceled: true,
+        );
+      }
       throw AppAuthException(_mapFirebaseAuthError(e));
     } on SocketException {
       throw AppAuthException(
@@ -111,11 +127,13 @@ class AuthService {
 
   /// Signs the user out of both Google Sign-In and Firebase Auth.
   Future<void> signOut() async {
-    try {
-      await _ensureGoogleSignInInitialized();
-      await _googleSignIn.signOut();
-    } catch (_) {
-      // Proceed to sign out of Firebase even if GoogleSignIn signOut fails.
+    if (!kIsWeb) {
+      try {
+        await _ensureGoogleSignInInitialized();
+        await _googleSignIn.signOut();
+      } catch (_) {
+        // Proceed to sign out of Firebase even if GoogleSignIn signOut fails.
+      }
     }
 
     if (_firebaseService.isInitialized) {

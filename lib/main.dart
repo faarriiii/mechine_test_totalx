@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'firebase_options.dart';
 import 'routes/app_routes.dart';
 import 'services/firebase_service.dart';
 import 'utils/app_colors.dart';
@@ -11,7 +12,9 @@ import 'views/home/home_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await FirebaseService.instance.initialize();
+  await FirebaseService.instance.initialize(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const TotalXApp());
 }
 

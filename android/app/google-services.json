@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "217641686884",
+    "project_id": "totalxtask-bf388",
+    "storage_bucket": "totalxtask-bf388.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:217641686884:android:d934d93d3663b6e1a18c71",
+        "android_client_info": {
+          "package_name": "com.example.total_x_task_1"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "217641686884-66bekc8h4le2a07uf242nc9uqf8jdub3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAGGabWBdHthm_dX9emwMs0kX1ay1w4u8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "217641686884-66bekc8h4le2a07uf242nc9uqf8jdub3.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "217641686884-s6luc1at438vg2haqruik7u2a2mu9sqj.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.totalXTask1"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
