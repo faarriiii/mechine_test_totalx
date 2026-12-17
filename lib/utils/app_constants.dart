@@ -24,9 +24,8 @@ class AppConstants {
   static const String appName = 'TOTAL-X';
   static const String defaultLocation = 'Nilambur';
 
-  // Firestore & Storage
+  // Firestore
   static const String usersCollection = 'users';
-  static const String profileImagesPath = 'profile_images';
 
   // Pagination & Age Thresholds
   static const int pageSize = 10;
